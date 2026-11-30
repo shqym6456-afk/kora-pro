@@ -1,13 +1,13 @@
 'use strict';
 const API_BASE = 'https://v3.football.api-sports.io';
 const LEAGUES = [
-  { id: 39, name: 'الدوري الإنجليزي', icon: '🏴' },
-  { id: 140, name: 'الدوري الإسباني', icon: '🇪🇸' },
-  { id: 135, name: 'الدوري الإيطالي', icon: '🇮🇹' },
-  { id: 78, name: 'الدوري الألماني', icon: '🇩🇪' },
-  { id: 61, name: 'الدوري الفرنسي', icon: '🇫🇷' },
-  { id: 307, name: 'الدوري السعودي', icon: '🇸🇦' },
-  { id: 203, name: 'الدوري التركي', icon: '🇹🇷' }
+  { id: 39, n: 'الدوري الإنجليزي', i: '🏴' },
+  { id: 140, n: 'الدوري الإسباني', i: '🇪🇸' },
+  { id: 135, n: 'الدوري الإيطالي', i: '🇮🇹' },
+  { id: 78, n: 'الدوري الألماني', i: '🇩🇪' },
+  { id: 61, n: 'الدوري الفرنسي', i: '🇫🇷' },
+  { id: 307, n: 'الدوري السعودي', i: '🇸🇦' },
+  { id: 203, n: 'الدوري التركي', i: '🇹🇷' }
 ];
 const byLeague = new Map(LEAGUES.map(x => [x.id, x]));
 function baghdadDate() {
