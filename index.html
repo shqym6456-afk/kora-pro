@@ -87,10 +87,8 @@ const old={};M.forEach(m=>old[m.id]=m);
 M=d.matches.map(m=>{const o=old[m.id];if(o){m.det=o.det;m.dt=o.dt}if(m.t){const k=Math.round((bg(new Date(m.t))-bg(new Date()))/864e5);m.d=k<=-2?-6:k>=3?7:k}else m.d=0;return m});
 if(LG.length&&!LG.find(l=>l.id==S.lg))S.lg=LG[0].id}
 const rf=()=>{if(OPN)op(OPN,OTB);else R()};
-async function load(){try{const r=await fetch("/api/state");apply(await r.json());rf()}catch(e){}}
-function go(){const es=new EventSource("/api/stream");es.onopen=()=>{CON=true;rf()};es.onerror=()=>{CON=false};
-es.onmessage=e=>{const m=JSON.parse(e.data);if(m.type=="state"){CON=true;apply(m.data);rf()}else if(m.type=="alert"){toast(m.text,5500);if(navigator.vibrate)try{navigator.vibrate(120)}catch(x){}}}}
-setInterval(()=>{if(!CON)load()},30000);
+async function load(){try{const r=await fetch("/api/state");const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذّر الاتصال بمصدر المباريات");apply(d);const sr=await fetch("/api/standings");if(sr.ok){const sd=await sr.json();ST=sd.standings||{}}CON=true;rf()}catch(e){CON=false;toast(e.message||"تعذّر الاتصال بمصدر المباريات",4500);rf()}}
+function go(){setInterval(load,30*60*1000);}
 const tf=new Intl.DateTimeFormat("ar-IQ-u-nu-arab",{timeZone:"Asia/Baghdad",hour:"numeric",minute:"2-digit",hour12:true}),df=new Intl.DateTimeFormat("ar-IQ-u-nu-arab",{timeZone:"Asia/Baghdad",day:"numeric",month:"long"}),dg=new Intl.DateTimeFormat("ar-IQ-u-nu-arab",{timeZone:"Asia/Baghdad",weekday:"long",day:"numeric",month:"long"});
 const tm=m=>m.t?tf.format(new Date(m.t)):"",dt=m=>m.t?df.format(new Date(m.t)):"",dl=m=>dg.format(new Date(m.t))+" • "+tm(m)+" بتوقيت بغداد";
 function CM(m){const D=m.det,h=N(m.h),a=N(m.a),o=[[0,`انطلقت المباراة بين ${h} و${a}.`]],ev=D.ev.slice().sort((x,y)=>x[0]-y[0]),K={},dn={};let hh=0,aa=0,hf=false;
@@ -110,7 +108,7 @@ const NV=[["⚽","المباريات"],["📰","الأخبار"],["🎯","الت
 function nav(){$("nv").innerHTML=NV.map((n,i)=>`<button class="${S.tab==i?"on":""}" onclick="S.tab=${i};R()"><i>${n[0]}</i>${n[1]}</button>`).join("");$("pts").textContent=S.pts+" ن"}
 function row(m){const mid=m.s=="pp"||m.s=="cn"?`<div class="live" style="color:var(--gd)">${m.note||(m.s=="pp"?"مؤجلة":"ملغاة")}</div><div class="st">${tm(m)}</div>`:m.s=="ns"?`<div class="sc" style="font-size:16px">${tm(m)}</div><div class="st">${m.d>=2?dt(m):(m.t&&Date.parse(m.t)<Date.now()?"بدأت":"لم تبدأ")}</div>`:`<div class="sc">${m.hs} - ${m.as}</div>${m.s=="live"?`<div class="live">${m.ml||"مباشر"}</div>`:`<div class="st">انتهت</div>`}`;
 return `<button class="m" onclick="op(${m.id})"><div class="t">${bd(m.h)}${N(m.h)}</div><div>${mid}</div><div class="t">${bd(m.a)}${N(m.a)}</div></button>`}
-function V0(){const dn=[["الأسبوع الماضي",-6],["أمس",-1],["اليوم",0],["غداً",1],["بعد غد",2],["الأسبوع القادم",7]];let h=`<div class="days">${dn.map(d=>`<button class="chip ${S.day==d[1]?"on":""}" onclick="S.day=${d[1]};R()">${d[0]}</button>`).join("")}</div><p class="st" style="padding:0 18px">${CON?"🟢 متصل مباشرة":"🔴 غير متصل"} • آخر تحديث ${LU?tf.format(LU):"—"} • بتوقيت بغداد</p>`;
+function V0(){const dn=[["الأسبوع الماضي",-6],["أمس",-1],["اليوم",0],["غداً",1],["بعد غد",2],["الأسبوع القادم",7]];let h=`<div class="days">${dn.map(d=>`<button class="chip ${S.day==d[1]?"on":""}" onclick="S.day=${d[1]};R()">${d[0]}</button>`).join("")}</div><p class="st" style="padding:0 18px">${CON?"🟢 متصل":"🔴 غير متصل"} • آخر تحديث ${LU?tf.format(LU):"—"} • بتوقيت بغداد</p>`;
 const ms=M.filter(m=>m.d==S.day);if(!ms.length)h+=`<p class="card st">لا توجد مباريات في هذا اليوم.</p>`;
 LG.forEach(l=>{const a=ms.filter(m=>m.lg==l.id).sort((x,y)=>(y.s=="live")-(x.s=="live"));if(a.length)h+=`<div class="lg"><div class="lgh">${l.i} ${l.n}</div>${a.map(row).join("")}</div>`});return h}
 function V1(){return `<div class="sec">آخر الأحداث المباشرة</div>`+(FEED.length?FEED.map(f=>`<div class="nw s" style="cursor:default"><div class="im" style="background:linear-gradient(135deg,var(--ac),#0003)">${f.i}</div><div class="b"><h3>${f.text}</h3><p>${tf.format(new Date(f.at))}</p></div></div>`).join(""):`<p class="card st">لا توجد أحداث بعد. ستظهر هنا الأهداف والتأجيلات فور حدوثها.</p>`)}
